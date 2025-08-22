@@ -1,0 +1,71 @@
+import {
+  Plus,
+  MessageSquare,
+  Search,
+  BarChart3,
+  Settings,
+  Edit,
+} from "lucide-react";
+
+export const sidebarButtons = [
+  {
+    id: "new-chat",
+    label: "New Chat",
+    icon: Plus,
+    bgColor: "bg-gray-light",
+    textColor: "text-gray-dark",
+    tooltip: "New Chat",
+    tooltipStates: {},
+  },
+  {
+    id: "edit",
+    label: "Edit",
+    icon: Edit,
+    bgColor: "bg-gray-light",
+    textColor: "text-gray-dark",
+    tooltip: "Edit",
+    tooltipStates: {},
+  },
+  {
+    id: "search",
+    label: "Search",
+    icon: Search,
+    bgColor: "bg-gray-light",
+    textColor: "text-gray-dark",
+    tooltip: "Search",
+    tooltipStates: {},
+  },
+  {
+    id: "chat-history",
+    label: "Chat History",
+    icon: MessageSquare,
+    bgColor: "bg-accent",
+    textColor: "text-white",
+    tooltip: "Chat History",
+    tooltipStates: {},
+  },
+  {
+    id: "analytics",
+    label: "Analytics",
+    icon: BarChart3,
+    bgColor: "bg-secondary",
+    textColor: "text-white",
+    tooltip: "Analytics",
+    tooltipStates: {},
+  },
+  {
+    id: "settings",
+    label: "Settings",
+    icon: Settings,
+    bgColor: "bg-primary",
+    textColor: "text-white",
+    tooltip: "Settings",
+    tooltipStates: {},
+  },
+];
+
+export const suggestionButtons = [
+  { id: "data-analysis", label: "Data Analysis" },
+  { id: "research", label: "Research" },
+  { id: "problem-solving", label: "Problem Solving" },
+];

@@ -6,27 +6,57 @@ import Menu, {
   MenuItem,
   MenuSeparator,
 } from "../design-system/components/Menu";
-import RadioGroup from "../design-system/components/RadioGroup";
 import Radio from "../design-system/components/Radio";
 import Checkbox from "../design-system/components/Checkbox";
+import { ChatInputProps } from "../../types";
 
-interface ChatInputProps {
-  input: string;
-  setInput: (value: string) => void;
-  canSend: boolean;
-  onSend: (stream?: boolean) => void;
-  useWiki: boolean;
-  setUseWiki: (value: boolean) => void;
-  streamingMode: "streaming" | "one-shot";
-  setStreamingMode: (mode: "streaming" | "one-shot") => void;
-  isLoading: boolean;
-  isStreaming: boolean;
-  tooltipStates: Record<string, boolean>;
-  showTooltip: (id: string) => void;
-  hideTooltip: (id: string) => void;
-  messagesCount?: number; // Add this to track when messages change
-}
-
+/**
+ * ChatInput component for message composition and chat settings.
+ *
+ * Features:
+ * - Auto-resizing textarea for message input with character limit
+ * - Send button with keyboard shortcuts (Enter to send, Shift+Enter for new line)
+ * - Settings menu with streaming mode toggle and Wikipedia tool toggle
+ * - Character counter with 4000 character limit
+ * - Tooltips for better UX and accessibility
+ * - Responsive design with mobile-friendly layout
+ * - Loading and streaming state handling
+ *
+ * @param props - The chat input component props
+ * @param props.input - The current input value
+ * @param props.setInput - Callback function to update the input value
+ * @param props.canSend - Whether the send button should be enabled
+ * @param props.onSend - Callback function when send is clicked
+ * @param props.useWiki - Whether Wikipedia tool is enabled
+ * @param props.setUseWiki - Callback function to toggle Wikipedia tool
+ * @param props.streamingMode - The current streaming mode ("streaming" or "one-shot")
+ * @param props.setStreamingMode - Callback function to update streaming mode
+ * @param props.isLoading - Whether a request is currently loading
+ * @param props.isStreaming - Whether the AI is currently streaming
+ * @param props.tooltipStates - Tooltip states for various elements
+ * @param props.showTooltip - Callback function to show a tooltip
+ * @param props.hideTooltip - Callback function to hide a tooltip
+ * @param props.messagesCount - The number of messages in the conversation
+ *
+ * @example
+ * ```tsx
+ * <ChatInput
+ *   input={message}
+ *   setInput={setMessage}
+ *   canSend={message.length > 0}
+ *   onSend={handleSend}
+ *   useWiki={useWiki}
+ *   setUseWiki={setUseWiki}
+ *   streamingMode="streaming"
+ *   setStreamingMode={setStreamingMode}
+ *   isLoading={false}
+ *   isStreaming={false}
+ *   tooltipStates={tooltipStates}
+ *   showTooltip={showTooltip}
+ *   hideTooltip={hideTooltip}
+ * />
+ * ```
+ */
 export default function ChatInput({
   input,
   setInput,
@@ -75,8 +105,8 @@ export default function ChatInput({
             ref={textareaRef}
             placeholder="Ask anything..."
             value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => {
+            onChange={e => setInput(e.target.value)}
+            onKeyDown={e => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
                 if (canSend) onSend();
@@ -157,7 +187,7 @@ export default function ChatInput({
                 <Checkbox
                   label="Wikipedia tool"
                   checked={useWiki}
-                  onChange={(e) => setUseWiki(e.target.checked)}
+                  onChange={(e: any) => setUseWiki(!!e?.target?.checked)}
                   disabled={isLoading || isStreaming}
                   className="text-sm"
                 />

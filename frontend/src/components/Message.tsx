@@ -3,18 +3,39 @@ import { useState } from "react";
 import Avatar from "../design-system/components/Avatar";
 import MarkdownRenderer from "../design-system/components/MarkdownRenderer";
 import Tooltip from "../design-system/components/Tooltip";
-import { Message as MessageType } from "../types/chat";
+import { MessageProps } from "../../types";
 import Alert from "../design-system/components/Alert";
 
-interface MessageProps {
-  message: MessageType;
-  retryCount?: number;
-  onCopy: (text: string) => void;
-  onRetry: () => void;
-  useWiki?: boolean;
-  isStreaming?: boolean;
-}
-
+/**
+ * Message component for displaying chat messages with user and AI responses.
+ *
+ * Features:
+ * - Displays user and AI messages with different styling and avatars
+ * - Shows copy and retry buttons for AI messages
+ * - Supports markdown rendering for AI responses
+ * - Shows Wikipedia search indicator during streaming
+ * - Handles error messages with alert styling
+ * - Tooltip support for interactive elements
+ *
+ * @param props - The message component props
+ * @param props.message - The message object containing id, role, and content
+ * @param props.retryCount - The number of retry attempts for this message
+ * @param props.onCopy - Callback function when copy button is clicked
+ * @param props.onRetry - Callback function when retry button is clicked
+ * @param props.useWiki - Whether Wikipedia tool is enabled (shows indicator)
+ * @param props.isStreaming - Whether the AI is currently streaming (shows indicator)
+ *
+ * @example
+ * ```tsx
+ * <Message
+ *   message={{ id: "1", role: "user", content: "Hello!" }}
+ *   onCopy={(text) => navigator.clipboard.writeText(text)}
+ *   onRetry={() => console.log("Retry clicked")}
+ *   useWiki={true}
+ *   isStreaming={false}
+ * />
+ * ```
+ */
 export default function Message({
   message,
   retryCount = 0,
@@ -41,11 +62,11 @@ export default function Message({
   };
 
   const showTooltip = (id: string) => {
-    setTooltipStates((prev) => ({ ...prev, [id]: true }));
+    setTooltipStates(prev => ({ ...prev, [id]: true }));
   };
 
   const hideTooltip = (id: string) => {
-    setTooltipStates((prev) => ({ ...prev, [id]: false }));
+    setTooltipStates(prev => ({ ...prev, [id]: false }));
   };
 
   // * Styles
@@ -76,11 +97,7 @@ export default function Message({
       <div
         className={`flex items-start gap-2 ${isUser ? "flex-row-reverse" : ""}`}
       >
-        <Avatar
-          name={isUser ? "User" : "AI"}
-          size="md"
-          className={getAvatarStyles()}
-        />
+        <Avatar size="md" className={getAvatarStyles()} />
         <div
           className={`rounded-2xl px-4 py-1 max-w-[85%] ${getMessageStyles()}`}
         >

@@ -10,10 +10,14 @@ export interface SidebarNavItem {
   label: string;
   href?: string;
   active?: boolean;
-  icon?: React.ReactNode;
+  icon?: React.ElementType;
   section?: boolean;
   actions?: React.ReactNode;
   onClick?: () => void;
+  id: string;
+  bgColor: string;
+  textColor: string;
+  tooltip: string;
 }
 
 export interface SidebarProps {
@@ -37,6 +41,12 @@ export interface SidebarProps {
    * Hide the mobile trigger button (useful when controlled by external component like Appbar)
    */
   hideMobileTrigger?: boolean;
+  /** Tooltip state map for button ids */
+  tooltipStates: Record<string, boolean>;
+  /** Show a tooltip for a given id */
+  showTooltip: (id: string) => void;
+  /** Hide a tooltip for a given id */
+  hideTooltip: (id: string) => void;
 }
 
 export default function Sidebar({
@@ -82,7 +92,12 @@ export default function Sidebar({
                     href={item.href}
                     onClick={item.onClick}
                   >
-                    {item.icon}
+                    {item.icon ? (
+                      <item.icon
+                        className={clsx("mr-2", item.textColor)}
+                        size={16}
+                      />
+                    ) : null}
                     {item.label}
                   </a>
                 ) : (
@@ -92,7 +107,9 @@ export default function Sidebar({
                       onMouseEnter={() => showTooltip(item.id)}
                       onMouseLeave={() => hideTooltip(item.id)}
                     >
-                      {<item.icon size={16} className={item.textColor} />}
+                      {item.icon ? (
+                        <item.icon size={16} className={item.textColor} />
+                      ) : null}
                     </button>
                     <Tooltip show={tooltipStates[item.id]} orientation="right">
                       {item.tooltip}
@@ -145,8 +162,9 @@ export default function Sidebar({
         <Drawer
           open={isDrawerOpen}
           onClose={() => setDrawerOpen(false)}
-          ariaLabel="Sidebar menu"
-          titleComponent={titleComponent}
+          title={
+            typeof titleComponent === "string" ? titleComponent : undefined
+          }
         >
           <div className="flex flex-col h-full">
             {navItems}

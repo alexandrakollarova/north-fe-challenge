@@ -6,4 +6,4 @@ export const sizeClasses: Record<Size, string> = {
   lg: "px-10 px-8 text-lg h-16",
 };
 
-export const sidebarWidth = "64" // p-64 16rem 256px
+export const sidebarWidth = "64"; // p-64 16rem 256px

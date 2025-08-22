@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { chatNonStreaming, chatStreaming } from "../lib/api";
-import { Message } from "../types/chat";
+import { Message } from "../../types";
 import Sidebar from "../components/Sidebar";
 import ChatArea from "./ChatArea";
 import Appbar from "../design-system/components/Appbar";
@@ -10,6 +10,34 @@ import Tooltip from "../design-system/components/Tooltip";
 // Local storage keys
 const STREAMING_MODE_KEY = "ai-assistant-streaming-mode";
 
+/**
+ * ChatContainer component for managing the complete chat application state.
+ *
+ * Features:
+ * - Centralized state management for the entire chat application
+ * - Handles message history and conversation flow
+ * - Manages API communication with streaming and non-streaming modes
+ * - Controls Wikipedia tool integration
+ * - Manages tooltip states across the application
+ * - Handles error states and retry functionality
+ * - Provides copy functionality for messages
+ * - Responsive design with sidebar and mobile support
+ * - Local storage persistence for user preferences
+ *
+ * State Management:
+ * - Messages: Array of chat messages with user and AI responses
+ * - Input: Current text input value
+ * - Streaming mode: Toggle between streaming and one-shot responses
+ * - Wikipedia tool: Toggle for Wikipedia search integration
+ * - Loading states: Track API request status
+ * - Tooltip states: Manage tooltip visibility across components
+ * - Retry count: Track failed message attempts
+ *
+ * @example
+ * ```tsx
+ * <ChatContainer />
+ * ```
+ */
 export default function ChatContainer() {
   // * State
   const [messages, setMessages] = useState<Message[]>([]);
@@ -37,9 +65,9 @@ export default function ChatContainer() {
 
   // * Functions
   const showTooltip = (id: string) =>
-    setTooltipStates((prev) => ({ ...prev, [id]: true }));
+    setTooltipStates(prev => ({ ...prev, [id]: true }));
   const hideTooltip = (id: string) =>
-    setTooltipStates((prev) => ({ ...prev, [id]: false }));
+    setTooltipStates(prev => ({ ...prev, [id]: false }));
 
   async function handleSend(retryAttempt = 0) {
     const content = input.trim();
@@ -48,14 +76,14 @@ export default function ChatContainer() {
     // Clear input and add user message
     setInput("");
     const userMsg: Message = { id: crypto.randomUUID(), role: "user", content };
-    setMessages((prev) => [...prev, userMsg]);
+    setMessages(prev => [...prev, userMsg]);
 
     const shouldStream = streamingMode === "streaming";
 
     if (shouldStream) {
       setIsStreaming(true);
       const assistantId = crypto.randomUUID();
-      setMessages((prev) => [
+      setMessages(prev => [
         ...prev,
         { id: assistantId, role: "assistant", content: "" },
       ]);
@@ -71,7 +99,7 @@ export default function ChatContainer() {
 
       try {
         // Convert messages to the format expected by the API
-        const conversationHistory = messages.map((msg) => ({
+        const conversationHistory = messages.map(msg => ({
           role: msg.role,
           content: msg.content,
         }));
@@ -82,9 +110,9 @@ export default function ChatContainer() {
             use_wikipedia_tool: useWiki,
             messages: conversationHistory, // Add this line
           },
-          (token) => {
-            setMessages((prev) =>
-              prev.map((m) => {
+          token => {
+            setMessages(prev =>
+              prev.map(m => {
                 if (m.id === assistantId) {
                   // Append chunks as-is without any processing
                   const currentContent = m.content;
@@ -101,8 +129,8 @@ export default function ChatContainer() {
             setRetryCount(0); // Reset retry count on success
 
             // Smart paragraphs: Add readability pass at stream completion
-            setMessages((prev) =>
-              prev.map((m) => {
+            setMessages(prev =>
+              prev.map(m => {
                 if (m.id === assistantId) {
                   // Only insert breaks where double newlines already exist
                   const normalizedContent = m.content
@@ -135,15 +163,15 @@ export default function ChatContainer() {
               }
             }, 100);
           },
-          (err) => {
+          err => {
             setIsStreaming(false);
             const errorMsg = (err as Error).message || "Stream error";
 
             // Remove the empty assistant message
-            setMessages((prev) => prev.filter((m) => m.id !== assistantId));
+            setMessages(prev => prev.filter(m => m.id !== assistantId));
 
             // Add error message
-            setMessages((prev) => [
+            setMessages(prev => [
               ...prev,
               {
                 id: crypto.randomUUID(),
@@ -157,17 +185,20 @@ export default function ChatContainer() {
               (retryAttempt < 2 && errorMsg.includes("network")) ||
               errorMsg.includes("fetch")
             ) {
-              setTimeout(() => {
-                setRetryCount(retryAttempt + 1);
-                handleSend(retryAttempt + 1);
-              }, 1000 * (retryAttempt + 1)); // Exponential backoff
+              setTimeout(
+                () => {
+                  setRetryCount(retryAttempt + 1);
+                  handleSend(retryAttempt + 1);
+                },
+                1000 * (retryAttempt + 1)
+              ); // Exponential backoff
             }
           }
         );
       } catch (err) {
         setIsStreaming(false);
-        setMessages((prev) => prev.filter((m) => m.id !== assistantId));
-        setMessages((prev) => [
+        setMessages(prev => prev.filter(m => m.id !== assistantId));
+        setMessages(prev => [
           ...prev,
           {
             id: crypto.randomUUID(),
@@ -181,7 +212,7 @@ export default function ChatContainer() {
 
     // Create a pending AI message with spinner
     const assistantId = crypto.randomUUID();
-    setMessages((prev) => [
+    setMessages(prev => [
       ...prev,
       { id: assistantId, role: "assistant", content: "" },
     ]);
@@ -199,7 +230,7 @@ export default function ChatContainer() {
       setIsLoading(true);
 
       // Convert messages to the format expected by the API
-      const conversationHistory = messages.map((msg) => ({
+      const conversationHistory = messages.map(msg => ({
         role: msg.role,
         content: msg.content,
       }));
@@ -211,10 +242,8 @@ export default function ChatContainer() {
       });
 
       // Replace the pending message with the full response
-      setMessages((prev) =>
-        prev.map((m) =>
-          m.id === assistantId ? { ...m, content: response } : m
-        )
+      setMessages(prev =>
+        prev.map(m => (m.id === assistantId ? { ...m, content: response } : m))
       );
       setRetryCount(0); // Reset retry count on success
 
@@ -238,10 +267,10 @@ export default function ChatContainer() {
       }, 100);
     } catch (err) {
       // Remove the pending assistant message
-      setMessages((prev) => prev.filter((m) => m.id !== assistantId));
+      setMessages(prev => prev.filter(m => m.id !== assistantId));
 
       const errorMsg = (err as Error).message || "Request failed";
-      setMessages((prev) => [
+      setMessages(prev => [
         ...prev,
         {
           id: crypto.randomUUID(),
@@ -255,10 +284,13 @@ export default function ChatContainer() {
         retryAttempt < 2 &&
         (errorMsg.includes("network") || errorMsg.includes("fetch"))
       ) {
-        setTimeout(() => {
-          setRetryCount(retryAttempt + 1);
-          handleSend(retryAttempt + 1);
-        }, 1000 * (retryAttempt + 1)); // Exponential backoff
+        setTimeout(
+          () => {
+            setRetryCount(retryAttempt + 1);
+            handleSend(retryAttempt + 1);
+          },
+          1000 * (retryAttempt + 1)
+        ); // Exponential backoff
       }
     } finally {
       setIsLoading(false);
@@ -279,20 +311,20 @@ export default function ChatContainer() {
       const content = lastUserMsg.content;
 
       // Remove the last error message if it exists
-      setMessages((prev) => prev.filter((msg) => msg.role !== "error"));
+      setMessages(prev => prev.filter(msg => msg.role !== "error"));
 
       const shouldStream = streamingMode === "streaming";
 
       if (shouldStream) {
         setIsStreaming(true);
         const assistantId = crypto.randomUUID();
-        setMessages((prev) => [
+        setMessages(prev => [
           ...prev,
           { id: assistantId, role: "assistant", content: "" },
         ]);
 
         // Convert messages to the format expected by the API
-        const conversationHistory = messages.map((msg) => ({
+        const conversationHistory = messages.map(msg => ({
           role: msg.role,
           content: msg.content,
         }));
@@ -303,9 +335,9 @@ export default function ChatContainer() {
             use_wikipedia_tool: useWiki,
             messages: conversationHistory, // Add this line
           },
-          (token) => {
-            setMessages((prev) =>
-              prev.map((m) => {
+          token => {
+            setMessages(prev =>
+              prev.map(m => {
                 if (m.id === assistantId) {
                   // Append chunks as-is without any processing
                   const currentContent = m.content;
@@ -321,11 +353,11 @@ export default function ChatContainer() {
             setIsStreaming(false);
             setRetryCount(0);
           },
-          (err) => {
+          err => {
             setIsStreaming(false);
             const errorMsg = (err as Error).message || "Stream error";
-            setMessages((prev) => prev.filter((m) => m.id !== assistantId));
-            setMessages((prev) => [
+            setMessages(prev => prev.filter(m => m.id !== assistantId));
+            setMessages(prev => [
               ...prev,
               {
                 id: crypto.randomUUID(),
@@ -338,7 +370,7 @@ export default function ChatContainer() {
       } else {
         setIsLoading(true);
         // Convert messages to the format expected by the API
-        const conversationHistory = messages.map((msg) => ({
+        const conversationHistory = messages.map(msg => ({
           role: msg.role,
           content: msg.content,
         }));
@@ -348,16 +380,16 @@ export default function ChatContainer() {
           use_wikipedia_tool: useWiki,
           messages: conversationHistory, // Add this line
         })
-          .then((response) => {
-            setMessages((prev) => [
+          .then(response => {
+            setMessages(prev => [
               ...prev,
               { id: crypto.randomUUID(), role: "assistant", content: response },
             ]);
             setRetryCount(0);
           })
-          .catch((err) => {
+          .catch(err => {
             const errorMsg = (err as Error).message || "Request failed";
-            setMessages((prev) => [
+            setMessages(prev => [
               ...prev,
               {
                 id: crypto.randomUUID(),

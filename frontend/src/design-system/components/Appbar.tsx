@@ -1,24 +1,35 @@
 import React, { useState, useEffect } from "react";
 
 /**
- * Appbar component for top navigation/header bar.
- * @param {AppbarProps} props - Appbar properties
+ * Props for the Appbar component.
  */
-
-interface AppbarProps {
+export interface AppbarProps {
+  /** Optional left-side content. */
   left?: React.ReactNode;
+  /** Optional right-side content. */
   right?: React.ReactNode;
 }
 
 /**
- * Props for Appbar component.
- * @typedef {Object} AppbarProps
- * @property {React.ReactNode} [left] - Optional left-side content.
- * @property {React.ReactNode} [right] - Optional right-side content.
+ * Appbar component for top navigation/header bar with scroll detection.
+ *
+ * @param props - The appbar component props
+ * @param props.left - Optional left-side content
+ * @param props.right - Optional right-side content
+ *
+ * @example
+ * ```tsx
+ * <Appbar
+ *   left={<Logo />}
+ *   right={<UserMenu />}
+ * />
+ * ```
  */
-
-export default function Appbar({ left, right }: AppbarProps) {
-  const [isScrolled, setIsScrolled] = useState(false);
+export default function Appbar({
+  left,
+  right,
+}: AppbarProps): React.ReactElement {
+  const [isScrolled, setIsScrolled] = useState<boolean>(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -26,13 +37,9 @@ export default function Appbar({ left, right }: AppbarProps) {
       setIsScrolled(scrollTop > 0);
     };
 
-    // Add scroll event listener
     window.addEventListener("scroll", handleScroll);
-
-    // Check initial scroll position
     handleScroll();
 
-    // Cleanup
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -42,7 +49,7 @@ export default function Appbar({ left, right }: AppbarProps) {
         isScrolled ? "shadow-sm" : ""
       }`}
     >
-      <div className="flex items-center gap-4">{left} </div>
+      <div className="flex items-center gap-4">{left}</div>
       <div className="flex items-center gap-4">{right}</div>
     </header>
   );

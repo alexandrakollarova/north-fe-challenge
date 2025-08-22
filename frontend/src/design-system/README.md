@@ -32,7 +32,7 @@ This directory contains a token-driven, Tailwind-compatible design system for sc
 1. **Copy or install this directory as a package** (e.g., `@your-org/design-system`).
 2. **In your project's `tailwind.config.js`:**
    ```js
-   module.exports = require('./path-to/design-system/tailwind.preset');
+   module.exports = require("./path-to/design-system/tailwind.preset");
    ```
 3. **Use token-driven Tailwind classes** in your components (e.g., `bg-primary`, `rounded-lg`, `text-base`).
 4. **For dark mode:**
@@ -58,10 +58,12 @@ import Spinner from './components/Spinner';
 ```
 
 ## Updating the Theme
+
 - Change any value in the `/tokens` JSON files to update the theme globally.
 - All Tailwind utilities and components will reflect the new values automatically.
 
 ## Example Directory
+
 ```
 design-system/
   tokens/
@@ -79,6 +81,7 @@ design-system/
 ```
 
 ## Best Practices
+
 - Use only token-driven Tailwind classes in your UI.
 - Use `darkMode: 'class'` and Tailwind's `dark:` variant for dark theme support.
-- Keep all design decisions in tokens for easy maintenance and exportability. 
+- Keep all design decisions in tokens for easy maintenance and exportability.

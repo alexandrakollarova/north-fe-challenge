@@ -1,3 +1,17 @@
+/**
+ * TypingIndicator component for showing AI typing animation.
+ *
+ * Features:
+ * - Animated dots to indicate AI is processing
+ * - Styled to match the chat message layout
+ * - Responsive design with proper spacing
+ * - Smooth animations with staggered delays
+ *
+ * @example
+ * ```tsx
+ * <TypingIndicator />
+ * ```
+ */
 export default function TypingIndicator() {
   return (
     <div className="flex items-start gap-2 ml-8 mt-4">

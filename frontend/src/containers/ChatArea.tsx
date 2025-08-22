@@ -3,28 +3,62 @@ import WelcomeScreen from "../components/WelcomeScreen";
 import Message from "../components/Message";
 import TypingIndicator from "../components/TypingIndicator";
 import ChatInput from "../components/ChatInput";
-import { Message as MessageType } from "../types/chat";
+import { ChatAreaProps } from "../../types";
 
-interface ChatAreaProps {
-  messages: MessageType[];
-  input: string;
-  setInput: (value: string) => void;
-  canSend: boolean;
-  isStreaming: boolean;
-  onSend: (stream?: boolean) => void;
-  useWiki: boolean;
-  setUseWiki: (value: boolean) => void;
-  streamingMode: "streaming" | "one-shot";
-  setStreamingMode: (mode: "streaming" | "one-shot") => void;
-  isLoading: boolean;
-  retryCount: number;
-  onCopy: (text: string) => void;
-  onRetry: () => void;
-  tooltipStates: Record<string, boolean>;
-  showTooltip: (id: string) => void;
-  hideTooltip: (id: string) => void;
-}
-
+/**
+ * ChatArea container component for managing the main chat interface.
+ *
+ * Features:
+ * - Displays messages with proper scrolling behavior
+ * - Auto-scrolls to bottom on new messages
+ * - Shows typing indicator during AI streaming
+ * - Manages scroll position and pinned state
+ * - Handles message rendering and input management
+ * - Responsive design with mobile support
+ * - Performance optimized with requestAnimationFrame
+ *
+ * @param props - The chat area component props
+ * @param props.messages - Array of messages to display
+ * @param props.input - The current input value
+ * @param props.setInput - Callback function to update the input value
+ * @param props.canSend - Whether the send button should be enabled
+ * @param props.isStreaming - Whether the AI is currently streaming
+ * @param props.onSend - Callback function when send is clicked
+ * @param props.useWiki - Whether Wikipedia tool is enabled
+ * @param props.setUseWiki - Callback function to toggle Wikipedia tool
+ * @param props.streamingMode - The current streaming mode
+ * @param props.setStreamingMode - Callback function to update streaming mode
+ * @param props.isLoading - Whether a request is currently loading
+ * @param props.retryCount - The number of retry attempts
+ * @param props.onCopy - Callback function when copy is clicked
+ * @param props.onRetry - Callback function when retry is clicked
+ * @param props.tooltipStates - Tooltip states for various elements
+ * @param props.showTooltip - Callback function to show a tooltip
+ * @param props.hideTooltip - Callback function to hide a tooltip
+ *
+ * @example
+ * ```tsx
+ * <ChatArea
+ *   messages={messages}
+ *   input={input}
+ *   setInput={setInput}
+ *   canSend={canSend}
+ *   isStreaming={isStreaming}
+ *   onSend={handleSend}
+ *   useWiki={useWiki}
+ *   setUseWiki={setUseWiki}
+ *   streamingMode="streaming"
+ *   setStreamingMode={setStreamingMode}
+ *   isLoading={false}
+ *   retryCount={0}
+ *   onCopy={handleCopy}
+ *   onRetry={handleRetry}
+ *   tooltipStates={tooltipStates}
+ *   showTooltip={showTooltip}
+ *   hideTooltip={hideTooltip}
+ * />
+ * ```
+ */
 export default function ChatArea(props: ChatAreaProps) {
   const {
     messages,
@@ -76,7 +110,7 @@ export default function ChatArea(props: ChatAreaProps) {
     if (!root || !sentinel) return;
 
     const io = new IntersectionObserver(
-      (entries) => setIsPinned(entries[0]?.isIntersecting ?? false),
+      entries => setIsPinned(entries[0]?.isIntersecting ?? false),
       { root, threshold: 0.999 } // be strict: almost fully visible
     );
     io.observe(sentinel);
@@ -131,7 +165,7 @@ export default function ChatArea(props: ChatAreaProps) {
             />
           ) : (
             <ul className="space-y-6">
-              {messages.map((message) => (
+              {messages.map(message => (
                 <Message
                   key={message.id}
                   message={message}

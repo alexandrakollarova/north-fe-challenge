@@ -32,36 +32,36 @@ export default function MarkdownRenderer({
         remarkPlugins={[remarkGfm, remarkBreaks]}
         components={{
           // Paragraphs
-          p: (props) => (
+          p: props => (
             <p className="text-foreground leading-relaxed my-3" {...props} />
           ),
 
           // Emphasis
-          strong: (props) => (
+          strong: props => (
             <strong className="font-semibold text-foreground" {...props} />
           ),
-          em: (props) => <em className="italic text-foreground" {...props} />,
+          em: props => <em className="italic text-foreground" {...props} />,
 
           // Headings
-          h1: (props) => (
+          h1: props => (
             <h1
               className="text-2xl font-bold text-foreground mb-4 mt-6"
               {...props}
             />
           ),
-          h2: (props) => (
+          h2: props => (
             <h2
               className="text-xl font-bold text-foreground mb-3 mt-5"
               {...props}
             />
           ),
-          h3: (props) => (
+          h3: props => (
             <h3
               className="text-lg font-semibold text-foreground mb-2 mt-4"
               {...props}
             />
           ),
-          h4: (props) => (
+          h4: props => (
             <h4
               className="text-base font-semibold text-foreground mb-2 mt-3"
               {...props}
@@ -69,22 +69,22 @@ export default function MarkdownRenderer({
           ),
 
           // Lists
-          ul: (props) => (
+          ul: props => (
             <ul
               className="list-disc mb-4 space-y-1 text-foreground pl-5"
               {...props}
             />
           ),
-          ol: (props) => (
+          ol: props => (
             <ol
               className="list-decimal mb-4 space-y-1 text-foreground pl-5"
               {...props}
             />
           ),
-          li: (props) => <li className="text-foreground" {...props} />,
+          li: props => <li className="text-foreground" {...props} />,
 
           // Links
-          a: (props) => (
+          a: props => (
             <a
               className="text-primary hover:text-primary-dark underline transition-colors"
               target="_blank"
@@ -94,7 +94,7 @@ export default function MarkdownRenderer({
           ),
 
           // Blockquotes
-          blockquote: (props) => (
+          blockquote: props => (
             <blockquote
               className="border-l-4 border-gray-light pl-4 italic text-muted my-4"
               {...props}
@@ -125,7 +125,7 @@ export default function MarkdownRenderer({
           },
 
           // Tables
-          table: (props) => (
+          table: props => (
             <div className="overflow-x-auto my-4">
               <table
                 className="min-w-full border border-gray-light rounded-lg"
@@ -133,25 +133,23 @@ export default function MarkdownRenderer({
               />
             </div>
           ),
-          thead: (props) => <thead className="bg-gray-light" {...props} />,
-          tbody: (props) => (
+          thead: props => <thead className="bg-gray-light" {...props} />,
+          tbody: props => (
             <tbody className="divide-y divide-gray-light" {...props} />
           ),
-          tr: (props) => (
+          tr: props => (
             <tr className="hover:bg-gray-light transition-colors" {...props} />
           ),
-          th: (props) => (
+          th: props => (
             <th
               className="px-4 py-2 text-left font-semibold text-foreground"
               {...props}
             />
           ),
-          td: (props) => (
-            <td className="px-4 py-2 text-foreground" {...props} />
-          ),
+          td: props => <td className="px-4 py-2 text-foreground" {...props} />,
 
           // HR
-          hr: (props) => <hr className="border-gray-light my-6" {...props} />,
+          hr: props => <hr className="border-gray-light my-6" {...props} />,
         }}
       >
         {normalized}

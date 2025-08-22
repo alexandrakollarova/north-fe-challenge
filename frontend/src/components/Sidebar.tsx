@@ -1,75 +1,45 @@
-import {
-  Plus,
-  MessageSquare,
-  Search,
-  BarChart3,
-  Settings,
-  Edit,
-} from "lucide-react";
 import DSSidebar from "../design-system/components/Sidebar";
+import { SidebarProps } from "../../types";
+import { sidebarButtons } from "../utils";
 
-interface SidebarProps {
-  tooltipStates: Record<string, boolean>;
-  showTooltip: (id: string) => void;
-  hideTooltip: (id: string) => void;
-  drawerOpen?: boolean;
-  onDrawerToggle?: (open: boolean) => void;
-  hideMobileTrigger?: boolean;
-}
-
+/**
+ * Sidebar component for chat settings and controls.
+ *
+ * Features:
+ * - Responsive sidebar with mobile drawer support
+ * - Tooltip management for interactive elements
+ * - External drawer state control
+ * - Mobile trigger visibility control
+ * - Navigation buttons with icons and tooltips
+ *
+ * @param props - The sidebar component props
+ * @param props.tooltipStates - Tooltip states for various elements
+ * @param props.showTooltip - Callback function to show a tooltip
+ * @param props.hideTooltip - Callback function to hide a tooltip
+ * @param props.drawerOpen - Control drawer state externally
+ * @param props.onDrawerToggle - Callback function when drawer state changes
+ * @param props.hideMobileTrigger - Whether to hide the mobile trigger button
+ *
+ * @example
+ * ```tsx
+ * <Sidebar
+ *   tooltipStates={tooltipStates}
+ *   showTooltip={showTooltip}
+ *   hideTooltip={hideTooltip}
+ *   drawerOpen={drawerOpen}
+ *   onDrawerToggle={setDrawerOpen}
+ *   hideMobileTrigger={false}
+ * />
+ * ```
+ */
 export default function Sidebar({
   tooltipStates,
   showTooltip,
   hideTooltip,
   drawerOpen,
   onDrawerToggle,
-  hideMobileTrigger,
+  hideMobileTrigger = false,
 }: SidebarProps) {
-  const sidebarButtons = [
-    {
-      id: "new-chat",
-      icon: Plus,
-      bgColor: "bg-gray-light",
-      textColor: "text-gray-dark",
-      tooltip: "New Chat",
-    },
-    {
-      id: "edit",
-      icon: Edit,
-      bgColor: "bg-gray-light",
-      textColor: "text-gray-dark",
-      tooltip: "Edit",
-    },
-    {
-      id: "search",
-      icon: Search,
-      bgColor: "bg-gray-light",
-      textColor: "text-gray-dark",
-      tooltip: "Search",
-    },
-    {
-      id: "chat-history",
-      icon: MessageSquare,
-      bgColor: "bg-accent",
-      textColor: "text-white",
-      tooltip: "Chat History",
-    },
-    {
-      id: "analytics",
-      icon: BarChart3,
-      bgColor: "bg-secondary",
-      textColor: "text-white",
-      tooltip: "Analytics",
-    },
-    {
-      id: "settings",
-      icon: Settings,
-      bgColor: "bg-primary",
-      textColor: "text-white",
-      tooltip: "Settings",
-    },
-  ];
-
   return (
     <DSSidebar
       titleComponent={<div className="sr-only">Chat Assistant</div>}

@@ -1,23 +1,37 @@
 import { Brain } from "lucide-react";
 import Tooltip from "../design-system/components/Tooltip";
+import { WelcomeScreenProps } from "../../types";
+import { suggestionButtons } from "../utils";
 
-interface WelcomeScreenProps {
-  tooltipStates: Record<string, boolean>;
-  showTooltip: (id: string) => void;
-  hideTooltip: (id: string) => void;
-}
-
+/**
+ * WelcomeScreen component for the initial chat experience.
+ *
+ * Features:
+ * - Displays welcome message with AI assistant branding
+ * - Shows suggestion buttons for common use cases
+ * - Tooltip support for interactive elements
+ * - Responsive design with mobile-friendly layout
+ * - Clean and modern UI design
+ *
+ * @param props - The welcome screen component props
+ * @param props.tooltipStates - Tooltip states for various elements
+ * @param props.showTooltip - Callback function to show a tooltip
+ * @param props.hideTooltip - Callback function to hide a tooltip
+ *
+ * @example
+ * ```tsx
+ * <WelcomeScreen
+ *   tooltipStates={tooltipStates}
+ *   showTooltip={showTooltip}
+ *   hideTooltip={hideTooltip}
+ * />
+ * ```
+ */
 export default function WelcomeScreen({
   tooltipStates,
   showTooltip,
   hideTooltip,
 }: WelcomeScreenProps) {
-  const suggestionButtons = [
-    { id: "data-analysis", label: "Data Analysis" },
-    { id: "research", label: "Research" },
-    { id: "problem-solving", label: "Problem Solving" },
-  ];
-
   return (
     <div className="flex flex-col items-center justify-center mt-32 text-center">
       <div className="bg-gradient rounded-full p-4 mb-6">

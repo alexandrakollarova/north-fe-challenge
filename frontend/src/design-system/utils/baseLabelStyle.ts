@@ -1,1 +1,1 @@
-export const baseLabelStyle = "text-sm font-medium select-none"; 
+export const baseLabelStyle = "text-sm font-medium select-none";

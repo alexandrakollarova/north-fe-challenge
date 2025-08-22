@@ -41,12 +41,12 @@ const RadioGroup = <T extends string = string>({
         </legend>
       )}
       <div className="flex flex-col gap-2">
-        {React.Children.map(children, (child) => {
+        {React.Children.map(children, child => {
           if (React.isValidElement(child)) {
-            return React.cloneElement(child, {
+            return React.cloneElement(child as React.ReactElement<any>, {
               name,
-              checked: child.props.value === value,
-              disabled: disabled || child.props.disabled,
+              checked: (child.props as any).value === value,
+              disabled: disabled || (child.props as any).disabled,
               onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
                 if (onChange) {
                   onChange(e.target.value as T);
