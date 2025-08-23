@@ -1,13 +1,10 @@
 import cohere
 import json
-import logging
 from dotenv import load_dotenv
 from model import MODEL
 from search_wikipedia import search_wikipedia
 
-# Set up logging
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
+# Set up environment
 
 load_dotenv()
 
@@ -36,7 +33,6 @@ tools = [
 ]
 
 def process_tool_calls(response, messages):
-    logger.info("🛠️ Processing tool calls...")
     messages.append(
         {
             "role": "assistant",
@@ -46,21 +42,13 @@ def process_tool_calls(response, messages):
     )
 
     for tc in response.message.tool_calls:
-        logger.info(f"🔧 Executing tool: {tc.function.name}")
         args = json.loads(tc.function.arguments)
-        logger.info(f"📝 Tool arguments: {args}")
         
         tool_result = functions_map[tc.function.name](**args)
-        logger.info(f" Tool returned {len(tool_result)} results")
 
         tool_content = []
         for data in tool_result:
-            tool_content.append(
-                {
-                    "type": "document",
-                    "document": {"data": json.dumps(data)},
-                }
-            )
+            tool_content.append({"type": "text", "text": json.dumps(data)})
 
         messages.append(
             {
@@ -69,34 +57,40 @@ def process_tool_calls(response, messages):
                 "content": tool_content,
             }
         )
-    logger.info("✅ Tool calls processing complete")
+
 
 def get_response_text(response):
-    """Helper function to safely extract text from response"""
+    """Helper function to safely extract text from response in multiple shapes."""
     try:
-        # Log the response structure for debugging
-        logger.info(f"📋 Response type: {type(response)}")
-        logger.info(f"📋 Response message type: {type(response.message)}")
-        logger.info(f"📋 Response message content type: {type(response.message.content)}")
-        
-        if hasattr(response.message.content, 'text'):
-            text = response.message.content.text
-            logger.info(f"📋 Text content: {text}")
-            return text if text is not None else ""
-        elif hasattr(response.message, 'content'):
-            # Handle case where content is directly a string
-            content = response.message.content
-            logger.info(f"📋 Direct content: {content}")
-            return str(content) if content is not None else ""
-        else:
-            logger.error("❌ Unexpected response structure")
+        msg = getattr(response, "message", None)
+        if msg is None:
             return ""
-    except Exception as e:
-        logger.error(f"❌ Error extracting text from response: {e}")
+        content = getattr(msg, "content", None)
+
+        # Direct text property
+        if hasattr(content, "text") and getattr(content, "text") is not None:
+            return content.text or ""
+
+        # List of parts with optional text
+        if isinstance(content, list):
+            parts = []
+            for part in content:
+                text = getattr(part, "text", None)
+                if text:
+                    parts.append(text)
+            if parts:
+                return "".join(parts)
+
+        # Fallback to string coercion
+        if content is not None:
+            return str(content)
+
+        return ""
+    except Exception:
         return ""
 
+
 def response_non_streaming(content, conversation_history, use_wikipedia_tool=False):
-    logger.info(f"🚀 Starting non-streaming chat with Wikipedia tool: {'ENABLED' if use_wikipedia_tool else 'DISABLED'}")
     try:
         co = cohere.ClientV2()
 
@@ -113,10 +107,6 @@ def response_non_streaming(content, conversation_history, use_wikipedia_tool=Fal
         
         # Add current user message
         messages.append({"role": "user", "content": content})
-
-        logger.info(f"🤖 Making initial AI request with {len(messages)} messages and tools: {len(tools) if use_wikipedia_tool else 0} tools available")
-        logger.info(f"📝 User message: {content}")
-        logger.info(f"📝 Conversation history length: {len(conversation_history)}")
         
         # Make initial request
         initial_response = co.chat(
@@ -125,36 +115,20 @@ def response_non_streaming(content, conversation_history, use_wikipedia_tool=Fal
             tools=tools if use_wikipedia_tool else [],
         )
 
-        logger.info(f"📤 Initial response received")
-        logger.info(f"📤 Initial response has tool calls: {bool(initial_response.message.tool_calls)}")
-
-        # If the model has generated tool calls, process them
+        # If the model has generated tool calls, process them and make a second request
         if initial_response.message.tool_calls:
-            logger.info(f" AI requested {len(initial_response.message.tool_calls)} tool calls")
             process_tool_calls(initial_response, messages)
-            
-            # Make a second request with tool results
-            logger.info("📤 Making final AI request with tool results...")
             final_response = co.chat(
                 model=MODEL,
                 messages=messages,
                 temperature=0.7,
                 max_tokens=4000,
             )
-            
-            logger.info("📤 Final response received")
-            result_text = get_response_text(final_response)
-            logger.info(f"✅ Final response text length: {len(result_text)}")
-            return result_text
+            result_text = get_response_text(final_response).strip()
+            return result_text or "No answer generated."
         else:
-            logger.info("📝 No tool calls requested by AI")
-            result_text = get_response_text(initial_response)
-            logger.info(f"✅ Initial response text length: {len(result_text)}")
-            return result_text
+            result_text = get_response_text(initial_response).strip()
+            return result_text or "No answer generated."
 
     except Exception as e:
-        logger.error(f"❌ Error in non-streaming response: {str(e)}")
-        logger.error(f"❌ Exception type: {type(e)}")
-        import traceback
-        logger.error(f"❌ Full traceback: {traceback.format_exc()}")
-        raise e
+        return f"Error: {str(e)}"

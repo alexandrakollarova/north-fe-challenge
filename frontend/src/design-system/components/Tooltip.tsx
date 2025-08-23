@@ -83,13 +83,13 @@ export default function Tooltip({
     right: "left-full top-1/2 transform -translate-y-1/2 ml-2",
   };
 
-  const arrowClasses = {
-    top: "top-full left-1/2 transform -translate-x-1/2 border-t-gray-dark",
-    bottom:
-      "bottom-full left-1/2 transform -translate-y-1/2 border-b-gray-dark",
-    left: "left-full top-1/2 transform -translate-y-1/2 border-l-gray-dark",
-    right: "right-full top-1/2 transform -translate-y-1/2 border-r-gray-dark",
-  };
+  // const arrowClasses = {
+  //   top: "top-full left-1/2 transform -translate-x-1/2 border-t-gray-dark",
+  //   bottom:
+  //     "bottom-full left-1/2 transform -translate-y-1/2 border-b-gray-dark",
+  //   left: "left-full top-1/2 transform -translate-y-1/2 border-l-gray-dark",
+  //   right: "right-full top-1/2 transform -translate-y-1/2 border-r-gray-dark",
+  // };
 
   return (
     <div
@@ -105,8 +105,8 @@ export default function Tooltip({
       {children}
       <div
         className={clsx(
-          "absolute w-0 h-0 border-4 border-transparent",
-          arrowClasses[orientation]
+          "absolute w-0 h-0 border-4 border-transparent"
+          // arrowClasses[orientation]
         )}
         aria-hidden="true"
       />

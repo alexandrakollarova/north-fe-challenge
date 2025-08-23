@@ -1,74 +1,65 @@
-import React from "react";
+import React, { useState } from "react";
 import clsx from "clsx";
 
-/**
- * Props for the Avatar component.
- */
-export interface AvatarProps {
-  /** The source URL for the avatar image. */
+interface AvatarProps {
   src?: string;
-  /** The alt text for the avatar image. */
   alt?: string;
-  /** The size of the avatar. */
-  size?: "sm" | "md" | "lg" | "xl";
-  /** The fallback text to display when no image is provided. */
-  fallback?: string;
-  /** Additional CSS classes to apply. */
+  name: string;
+  size?: "sm" | "md" | "lg";
   className?: string;
 }
 
-/**
- * Avatar component for displaying user profile images or initials.
- *
- * @param props - The avatar component props
- * @param props.src - The source URL for the avatar image
- * @param props.alt - The alt text for the avatar image
- * @param props.size - The size of the avatar
- * @param props.fallback - The fallback text to display when no image is provided
- * @param props.className - Additional class names
- *
- * @example
- * ```tsx
- * <Avatar src="/user.jpg" alt="User" size="md" fallback="JD" />
- * ```
- */
+// Helper function to generate initials from name
+const getInitials = (name: string): string => {
+  return name
+    .split(" ")
+    .map(word => word.charAt(0))
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
+};
+
+const sizeClasses = {
+  sm: "w-6 h-6 text-xs",
+  md: "w-8 h-8 text-sm",
+  lg: "w-12 h-12 text-base",
+};
+
 export default function Avatar({
   src,
   alt,
+  name,
   size = "md",
-  fallback,
   className,
-}: AvatarProps): React.ReactElement {
-  const sizeClasses = {
-    sm: "w-8 h-8 text-sm",
-    md: "w-10 h-10 text-base",
-    lg: "w-12 h-12 text-lg",
-    xl: "w-16 h-16 text-xl",
-  };
+}: AvatarProps) {
+  const [imageError, setImageError] = useState(false);
 
-  if (src) {
+  // If no src or image failed to load, show initials
+  if (!src || imageError) {
     return (
-      <img
-        src={src}
-        alt={alt || "Avatar"}
+      <div
         className={clsx(
-          "rounded-full object-cover",
+          "rounded-full bg-gray-200 border border-gray-300 flex items-center justify-center font-medium text-gray-700",
           sizeClasses[size],
           className
         )}
-      />
+      >
+        {getInitials(name)}
+      </div>
     );
   }
 
+  // Show image if available
   return (
-    <div
+    <img
+      src={src}
+      alt={alt || name}
       className={clsx(
-        "rounded-full bg-gray-light flex items-center justify-center font-medium text-gray-dark",
+        "rounded-full object-cover border border-gray-200",
         sizeClasses[size],
         className
       )}
-    >
-      {fallback || "?"}
-    </div>
+      onError={() => setImageError(true)}
+    />
   );
 }

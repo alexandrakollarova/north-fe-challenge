@@ -1,6 +1,11 @@
-from flask import Flask, request, Response, jsonify
-from flask_cors import CORS
-from response_stream import response_stream, response_non_streaming
+from flask
+import Flask, request, Response, jsonify
+from flask_cors
+import CORS
+from response_stream
+import response_stream
+from response_non_streaming
+import response_non_streaming
 
 app = Flask(__name__)
 CORS(app)

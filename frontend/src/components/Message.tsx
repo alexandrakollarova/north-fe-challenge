@@ -97,7 +97,7 @@ export default function Message({
       <div
         className={`flex items-start gap-2 ${isUser ? "flex-row-reverse" : ""}`}
       >
-        <Avatar size="md" className={getAvatarStyles()} />
+        <Avatar size="md" className={getAvatarStyles()} name={message.role} />
         <div
           className={`rounded-2xl px-4 py-1 max-w-[85%] ${getMessageStyles()}`}
         >

@@ -14,7 +14,7 @@ export const sidebarButtons = [
     icon: Plus,
     bgColor: "bg-gray-light",
     textColor: "text-gray-dark",
-    tooltip: "New Chat",
+    tooltip: "Demo Only",
     tooltipStates: {},
   },
   {
@@ -23,7 +23,7 @@ export const sidebarButtons = [
     icon: Edit,
     bgColor: "bg-gray-light",
     textColor: "text-gray-dark",
-    tooltip: "Edit",
+    tooltip: "Demo Only",
     tooltipStates: {},
   },
   {
@@ -32,7 +32,7 @@ export const sidebarButtons = [
     icon: Search,
     bgColor: "bg-gray-light",
     textColor: "text-gray-dark",
-    tooltip: "Search",
+    tooltip: "Demo Only",
     tooltipStates: {},
   },
   {
@@ -41,7 +41,7 @@ export const sidebarButtons = [
     icon: MessageSquare,
     bgColor: "bg-accent",
     textColor: "text-white",
-    tooltip: "Chat History",
+    tooltip: "Demo Only",
     tooltipStates: {},
   },
   {
@@ -50,7 +50,7 @@ export const sidebarButtons = [
     icon: BarChart3,
     bgColor: "bg-secondary",
     textColor: "text-white",
-    tooltip: "Analytics",
+    tooltip: "Demo Only",
     tooltipStates: {},
   },
   {
@@ -59,7 +59,7 @@ export const sidebarButtons = [
     icon: Settings,
     bgColor: "bg-primary",
     textColor: "text-white",
-    tooltip: "Settings",
+    tooltip: "Demo Only",
     tooltipStates: {},
   },
 ];

@@ -99,10 +99,12 @@ export default function ChatContainer() {
 
       try {
         // Convert messages to the format expected by the API
-        const conversationHistory = messages.map(msg => ({
-          role: msg.role,
-          content: msg.content,
-        }));
+        const conversationHistory = messages
+          .filter(msg => msg.role === "user" || msg.role === "assistant")
+          .map(msg => ({
+            role: msg.role,
+            content: msg.content,
+          }));
 
         await chatStreaming(
           {
@@ -230,10 +232,12 @@ export default function ChatContainer() {
       setIsLoading(true);
 
       // Convert messages to the format expected by the API
-      const conversationHistory = messages.map(msg => ({
-        role: msg.role,
-        content: msg.content,
-      }));
+      const conversationHistory = messages
+        .filter(msg => msg.role === "user" || msg.role === "assistant")
+        .map(msg => ({
+          role: msg.role,
+          content: msg.content,
+        }));
 
       const response = await chatNonStreaming({
         content,
@@ -324,10 +328,12 @@ export default function ChatContainer() {
         ]);
 
         // Convert messages to the format expected by the API
-        const conversationHistory = messages.map(msg => ({
-          role: msg.role,
-          content: msg.content,
-        }));
+        const conversationHistory = messages
+          .filter(msg => msg.role === "user" || msg.role === "assistant")
+          .map(msg => ({
+            role: msg.role,
+            content: msg.content,
+          }));
 
         chatStreaming(
           {
@@ -370,10 +376,12 @@ export default function ChatContainer() {
       } else {
         setIsLoading(true);
         // Convert messages to the format expected by the API
-        const conversationHistory = messages.map(msg => ({
-          role: msg.role,
-          content: msg.content,
-        }));
+        const conversationHistory = messages
+          .filter(msg => msg.role === "user" || msg.role === "assistant")
+          .map(msg => ({
+            role: msg.role,
+            content: msg.content,
+          }));
 
         chatNonStreaming({
           content,

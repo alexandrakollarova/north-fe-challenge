@@ -1,15 +1,12 @@
 import cohere
 import json
-import logging
 from dotenv import load_dotenv
 from model import MODEL
 from search_wikipedia import search_wikipedia
 
-# Set up logging
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
-
 load_dotenv()
+
+ 
 
 functions_map = {
     "search_wikipedia": search_wikipedia,
@@ -37,7 +34,6 @@ tools = [
 
 
 def response_stream(content, conversation_history, use_wikipedia_tool=False):  # Add conversation_history parameter
-    logger.info(f"🚀 Starting chat with Wikipedia tool: {'ENABLED' if use_wikipedia_tool else 'DISABLED'}")
     co = cohere.ClientV2()
 
     # Build messages array with conversation history
@@ -54,7 +50,6 @@ def response_stream(content, conversation_history, use_wikipedia_tool=False):  #
     # Add current user message
     messages.append({"role": "user", "content": content})
 
-    logger.info(f"🤖 Making initial AI request with tools: {len(tools) if use_wikipedia_tool else 0} tools available")
     initial_response = co.chat(
         model=MODEL,
         messages=messages,
@@ -63,13 +58,9 @@ def response_stream(content, conversation_history, use_wikipedia_tool=False):  #
 
     # If the model has generated tool calls, process them
     if initial_response.message.tool_calls:
-        logger.info(f"🔧 AI requested {len(initial_response.message.tool_calls)} tool calls")
         process_tool_calls(initial_response, messages)
-    else:
-        logger.info("📝 No tool calls requested by AI")
 
     # Stream the final response with any tool results
-    logger.info("📤 Streaming final response...")
     response = co.chat_stream(
         model=MODEL, 
         messages=messages,
@@ -94,7 +85,6 @@ def response_stream(content, conversation_history, use_wikipedia_tool=False):  #
 
 
 def process_tool_calls(response, messages):
-    logger.info("🛠️ Processing tool calls...")
     messages.append(
         {
             "role": "assistant",
@@ -104,21 +94,13 @@ def process_tool_calls(response, messages):
     )
 
     for tc in response.message.tool_calls:
-        logger.info(f"🔧 Executing tool: {tc.function.name}")
         args = json.loads(tc.function.arguments)
-        logger.info(f"📝 Tool arguments: {args}")
         
         tool_result = functions_map[tc.function.name](**args)
-        logger.info(f"📊 Tool returned {len(tool_result)} results")
 
         tool_content = []
         for data in tool_result:
-            tool_content.append(
-                {
-                    "type": "document",
-                    "document": {"data": json.dumps(data)},
-                }
-            )
+            tool_content.append({"type": "text", "text": json.dumps(data)})
 
         messages.append(
             {
@@ -127,11 +109,9 @@ def process_tool_calls(response, messages):
                 "content": tool_content,
             }
         )
-    logger.info("✅ Tool calls processing complete")
 
 
 def response_non_streaming(content, conversation_history, use_wikipedia_tool=False):  # Add conversation_history parameter
-    logger.info(f"🚀 Starting non-streaming chat with Wikipedia tool: {'ENABLED' if use_wikipedia_tool else 'DISABLED'}")
     try:
         co = cohere.ClientV2()
 
